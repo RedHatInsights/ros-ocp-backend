@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS native_engine.recommendation_sets (
 
     notification_codes               SMALLINT[],
     confidence_level                 REAL,
-    stale                            BOOLEAN DEFAULT false,
+    stale                            BOOLEAN NOT NULL DEFAULT false,
 
     pod_count_min                    INTEGER,
     pod_count_max                    INTEGER,

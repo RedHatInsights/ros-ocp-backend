@@ -15,7 +15,7 @@ Numbered **golang-migrate** SQL for ROBNE digest + recommendation tables.
 | `000004_native_engine_container_recs` | `recommendation_sets` + indexes |
 | `000005_native_engine_namespace_recs` | `namespace_recommendation_sets`, `historical_namespace_recommendation_sets` + indexes |
 | `000006_native_engine_org_keys` | `org_container_keys`, `org_namespace_keys` + indexes |
-| `000007_native_engine_partition_registry` | Digest-only registry + schema-qualified `drop_ros_partition` |
+| `000007_native_engine_partition_registry` | Digest-only registry + `ensure_range_partition` / `drop_ros_partition` (commented SRE grants) |
 
 ## Business hours (Decision A)
 
@@ -71,8 +71,16 @@ These rules exist because `robne-mvp` develops in parallel with `main`.
 6. **Schema rename later**
    - If the team finalizes a name other than `native_engine`, add a dedicated migration (or coordinated replace before first shared-env apply). Document the rename in the PR that does it.
 
+## Partition helpers (`000007`)
+
+- **`native_engine.ensure_range_partition(parent_name, month_start)`** — create `parent_YYYYMM` if missing. Digest writers must call this when the insert month is outside the bootstrap window (current + 2 months). Wiring lands with ROBNE ingest (not this pack).
+- **`native_engine.drop_ros_partition(tableDate)`** — drops only native_engine digest children whose range **end** (`max_rangeval`) is `<=` cutoff. Bound literals are quote-stripped before cast.
+- **Grants:** commented stub in `000007` for SRE / AppSRE before stage/prod (role name TBD). Not applied yet.
+
 ## Explicitly out of scope (this pack)
 
 - `recommendation_history` / `recommendation_quality`
 - Any `public` DDL
 - AutoMigrate runner / ClowdApp wiring / `robne/deploy` (later PRs)
+- Housekeeper / cron wiring for `drop_ros_partition`
+- Changing `org_container_keys` PK to include `cluster_uuid` (left as in 30189)

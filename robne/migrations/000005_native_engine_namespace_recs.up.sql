@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS native_engine.namespace_recommendation_sets (
 
     notification_codes               SMALLINT[],
     confidence_level                 REAL,
-    stale                            BOOLEAN DEFAULT false,
+    stale                            BOOLEAN NOT NULL DEFAULT false,
 
     estimated_savings_cents          BIGINT,
     estimated_cpu_savings_cents      BIGINT,
