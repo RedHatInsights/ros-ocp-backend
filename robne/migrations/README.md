@@ -10,11 +10,12 @@ Numbered **golang-migrate** SQL for ROBNE digest + recommendation tables.
 | Migration | Creates |
 |-----------|---------|
 | `000001_native_engine_schema` | Schema + `digest_schedule_type` enum |
-| `000002_native_engine_digests` | `daily_container_digests`, `daily_namespace_digests` + indexes + 3-month partitions |
-| `000003_native_engine_container_recs` | `recommendation_sets` + indexes |
-| `000004_native_engine_namespace_recs` | `namespace_recommendation_sets`, `historical_namespace_recommendation_sets` + indexes |
-| `000005_native_engine_org_keys` | `org_container_keys`, `org_namespace_keys` + indexes |
-| `000006_native_engine_partition_registry` | Digest-only registry + schema-qualified `drop_ros_partition` |
+| `000002_native_engine_container_digests` | `daily_container_digests` + indexes + 3-month partitions |
+| `000003_native_engine_namespace_digests` | `daily_namespace_digests` + indexes + 3-month partitions |
+| `000004_native_engine_container_recs` | `recommendation_sets` + indexes |
+| `000005_native_engine_namespace_recs` | `namespace_recommendation_sets`, `historical_namespace_recommendation_sets` + indexes |
+| `000006_native_engine_org_keys` | `org_container_keys`, `org_namespace_keys` + indexes |
+| `000007_native_engine_partition_registry` | Digest-only registry + schema-qualified `drop_ros_partition` |
 
 ## Business hours (Decision A)
 
