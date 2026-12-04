@@ -25,13 +25,25 @@ Digests keep `schedule_type` + enum (`all_hours` \| `business_hours`). **MVP wri
 
 Use a **separate** migrate path and version table from mainline so heads never collide.
 
+Preferred (from `robne/`):
+
+```bash
+make migrate-up
+make migrate-down          # one step
+make migrate-down-all
+make migrate-version
+# DB_NAME=rosocp make migrate-up   # override defaults
+```
+
+Or raw CLI:
+
 ```bash
 # Example DSN (adjust). x-migrations-table keeps ROBNE history out of public.schema_migrations.
 export DATABASE_URL='postgres://postgres:postgres@localhost:5432/rosocp?sslmode=disable&x-migrations-table=robne_schema_migrations'
 
-migrate -path ./robne/migrations -database "$DATABASE_URL" up
-migrate -path ./robne/migrations -database "$DATABASE_URL" down 1   # or down -all for full rollback
-migrate -path ./robne/migrations -database "$DATABASE_URL" version
+migrate -path ./migrations -database "$DATABASE_URL" up
+migrate -path ./migrations -database "$DATABASE_URL" down 1   # or down -all for full rollback
+migrate -path ./migrations -database "$DATABASE_URL" version
 ```
 
 Mainline remains:
