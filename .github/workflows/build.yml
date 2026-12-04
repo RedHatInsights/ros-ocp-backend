@@ -2,9 +2,9 @@ name: CI/CD Sanity Checks
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, robne-mvp ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, robne-mvp ]
 
 jobs:
   test:
