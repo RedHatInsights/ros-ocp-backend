@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS native_engine.historical_namespace_recommendation_sets;
+DROP TABLE IF EXISTS native_engine.namespace_recommendation_sets;
