@@ -29,7 +29,9 @@ func initConfig() {
 	if clowder.IsClowderEnabled() {
 		c := clowder.LoadedConfig
 		if c.FeatureFlags != nil {
-			viper.SetDefault("UnleashClientAccessToken", *c.FeatureFlags.ClientAccessToken)
+			if c.FeatureFlags.ClientAccessToken != nil {
+				viper.SetDefault("UnleashClientAccessToken", *c.FeatureFlags.ClientAccessToken)
+			}
 			viper.SetDefault("UnleashHostname", c.FeatureFlags.Hostname)
 			viper.SetDefault("UnleashScheme", string(c.FeatureFlags.Scheme))
 			viper.SetDefault("UnleashPort", c.FeatureFlags.Port)
