@@ -1,0 +1,3 @@
+interval_start,interval_end,namespace,cpu_request_namespace_sum,cpu_usage_namespace_avg,memory_request_namespace_sum,memory_usage_namespace_avg
+2025-09-18 00:00:01 +0000 UTC,2025-09-18 00:15:00 +0000 UTC,project-ros-A2,10,2.98139,4294967296,2141298895
+2025-09-18 00:00:01 +0000 UTC,2025-09-18 00:15:00 +0000 UTC,project-ros-B2,5,2.90682,2147483648,3270295473
