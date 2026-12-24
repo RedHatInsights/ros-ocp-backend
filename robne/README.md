@@ -1,30 +1,33 @@
 # robne
 
-Nested ROBNE module inside `ros-ocp-backend` (parallel development on `robne-mvp`).
-
-This directory owns ROBNE-only artifacts so they do not collide with mainline / Kruize paths.
+ROBNE-only code and ops beside mainline/Kruize (`ros-ocp-backend` repo). PostgreSQL DDL lives in schema `native_engine` (name TBD) — not `public`.
 
 | Path | Purpose |
 |------|---------|
-| [`migrations/`](migrations/) | golang-migrate SQL for the ROBNE schema (container + namespace MVP) |
-| [`Makefile`](Makefile) | Local ROBNE migrate up/down (separate from root `make db-migrate`) |
-| `deploy/` | Lab-only compose / Dockerfile / ClowdApp (added in later PRs) |
+| [`migrations/`](migrations/) | golang-migrate SQL |
+| [`Makefile`](Makefile) | `migrate-up` / `migrate-down` (not root `make db-migrate`) |
+| [`featureflags/`](featureflags/) | Unleash: `rosocp.robne-enabled` per `orgId` |
+| [`bootstrap.json`](bootstrap.json) | Local toggle definitions |
+| [`scripts/docker-compose.yml`](scripts/docker-compose.yml) | Offline `unleash-edge` on `:3063` |
 
-Schema **name** (`native_engine` today) is still TBD for final rename; DDL objects live in a dedicated PostgreSQL schema and do not alter `public` / Kruize tables.
+Details: [`migrations/README.md`](migrations/README.md). Architecture: [`docs/robne-arch-diagram.md`](docs/robne-arch-diagram.md).
 
-### Local migrate (ROBNE only)
-
-From `robne/`:
+## Database (from `robne/`)
 
 ```bash
 make migrate-up
-make migrate-down          # one step
-make migrate-down-all
-make migrate-version
 ```
 
-Defaults target the same local DB as legacy ROS (`db-ros` on `localhost:15432`, database `postgres`). ROBNE creates schema `native_engine` there and tracks versions in `robne_schema_migrations`; it does **not** run root `./migrations`. Override `DB_HOST` / `DB_PORT` / `DB_NAME` / etc. as needed. Install the CLI via root `make install-golang-migrate-cli-tool` if `migrate` is missing.
+Targets `localhost:15432` / `postgres` by default (`DB_*` overrides). Version table: `robne_schema_migrations`. Needs `migrate` on PATH (root: `make install-golang-migrate-cli-tool`).
 
-Root `go run rosocp.go db migrate up` / `make db-migrate` remain mainline-only until dual wiring is decided.
+## Unleash (from `robne/`)
 
-See [`migrations/README.md`](migrations/README.md) for apply/rollback and migration conflict guidelines.
+Start edge yourself: `docker compose -f scripts/docker-compose.yml up -d`
+
+```bash
+make unleash-query
+```
+
+`UNLEASH_URL`, `UNLEASH_TOKEN`, `ROBNE_FLAG`, `BOOTSTRAP_ORG` — see `Makefile`.
+
+App: `featureflags.Init()` then `IsRobneIngestEnabled(orgID)` / `IsRobneAPIEnabled(orgID)`.

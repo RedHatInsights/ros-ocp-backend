@@ -23,7 +23,21 @@ VERSION_TBL := robne_schema_migrations
 
 DATABASE_URL ?= postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=$(DB_SSLMODE)&x-migrations-table=$(VERSION_TBL)
 
-.PHONY: migrate-up migrate-down migrate-down-all migrate-version migrate-force
+UNLEASH_URL     ?= http://localhost:3063
+UNLEASH_TOKEN   ?= rosocp:dev.token
+ROBNE_FLAG      ?= rosocp.robne-enabled
+BOOTSTRAP_ORG   ?= 3340851
+
+.PHONY: migrate-up migrate-down migrate-down-all migrate-version migrate-force unleash-query
+
+# Requires jq; unleash-edge already running on UNLEASH_URL.
+unleash-query:
+	@curl -sf -H "Authorization: $(UNLEASH_TOKEN)" "$(UNLEASH_URL)/api/client/features" | \
+		jq -e --arg n "$(ROBNE_FLAG)" '.features[] | select(.name == $$n and .enabled == true)' >/dev/null
+	@curl -sf -H "Authorization: $(UNLEASH_TOKEN)" "$(UNLEASH_URL)/api/client/features" | \
+		jq -e --arg n "$(ROBNE_FLAG)" --arg org "$(BOOTSTRAP_ORG)" \
+		'([.features[] | select(.name == $$n) | .strategies[].constraints[]? | select(.contextName == "orgId") | .values[]] | index($$org)) != null' >/dev/null
+	@printf 'OK: \033[1m%s\033[0m enabled; org \033[1m%s\033[0m in constraints\n' "$(ROBNE_FLAG)" "$(BOOTSTRAP_ORG)"
 
 migrate-up:
 	$(MIGRATE) -path $(MIGRATIONS) -database "$(DATABASE_URL)" up
