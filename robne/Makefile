@@ -28,7 +28,12 @@ UNLEASH_TOKEN   ?= rosocp:dev.token
 ROBNE_FLAG      ?= rosocp.robne-enabled
 BOOTSTRAP_ORG   ?= 3340851
 
-.PHONY: migrate-up migrate-down migrate-down-all migrate-version migrate-force unleash-query
+REPO_ROOT := ..
+
+CONTAINER_CSV ?= robne/testdata/ros-openshift-container-sample.csv
+NAMESPACE_CSV ?= robne/testdata/ros-openshift-namespace-sample.csv
+
+.PHONY: migrate-up migrate-down migrate-down-all migrate-version migrate-force unleash-query stream-happy-path
 
 # Requires jq; unleash-edge already running on UNLEASH_URL.
 unleash-query:
@@ -55,3 +60,10 @@ migrate-version:
 migrate-force:
 	@test -n "$(VERSION)" || (echo "VERSION required, e.g. make migrate-force VERSION=7" && exit 1)
 	$(MIGRATE) -path $(MIGRATIONS) -database "$(DATABASE_URL)" force $(VERSION)
+
+# Happy-path streaming parse of sample container + namespace CSVs (T2; no Kafka/DB).
+# Run from robne/: make stream-happy-path
+stream-happy-path:
+	cd $(REPO_ROOT) && go run ./robne/cmd/stream-happy-path \
+		-container $(CONTAINER_CSV) \
+		-namespace $(NAMESPACE_CSV)
